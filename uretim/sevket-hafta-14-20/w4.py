@@ -102,7 +102,7 @@ class Card:
         for k,w in ((0,3),(self.s(12),2)):
             d.ellipse([cx-r+k,cy-r+k,cx+r-k,cy+r-k],outline=ALT,width=self.s(w))
         f=B(r*0.78,600); tw=d.textlength(big,font=f); d.text((cx-tw/2,cy-r*0.62),big,font=f,fill=KREM)
-        f2=G(r*0.17,600); tr=r*0.04; tw=self.twidth(small,f2,tr); self.tracked(cx-tw/2,cy+r*0.3,small,f2,ALT,tr)
+        f2=G(r*0.125,600); tr=r*0.04; tw=self.twidth(small,f2,tr); self.tracked(cx-tw/2,cy+r*0.3,small,f2,ALT,tr)
     def save(self, name, q=90):
         self.im.save(O+name, quality=q, optimize=True, progressive=True)
 
@@ -118,20 +118,23 @@ def pano(W,H,name):
     y=c.kicker(y+c.s(60),'14 – 20 ARALIK')
     y=c.rich(y+c.s(20),"Bu hafta *Şevket'te.*",104 if H/W>1.6 else 96)
     x0=c.m+c.s(70); x1=W-c.m-c.s(70)
-    y+=c.s(40); c.d.text((x0,y),'MAÇLAR · CANLI YAYIN',font=G(c.s(24),600),fill=ALT); y+=c.s(54)
+    tight=H/W<1.6; RS=62 if tight else 78; RT=18 if tight else 22
+    y+=c.s(30 if tight else 40); c.d.text((x0,y),'MAÇLAR · CANLI YAYIN',font=G(c.s(24),600),fill=ALT); y+=c.s(48)
     for day,t,m in MATCHES:
-        c.d.line([x0,y,x1,y],fill=CIZ,width=c.s(2)); y+=c.s(22)
+        c.d.line([x0,y,x1,y],fill=CIZ,width=c.s(2)); y+=c.s(RT)
         c.d.text((x0,y),day,font=G(c.s(24),600),fill=MUTED)
         c.d.text((x0+c.s(150),y-c.s(10)),t,font=B(c.s(44),500),fill=ALT)
-        c.d.text((x0+c.s(300),y-c.s(4)),m,font=G(c.s(36),400),fill=KREM); y+=c.s(78)
-    c.d.line([x0,y,x1,y],fill=CIZ,width=c.s(2)); y+=c.s(56)
-    c.panel([x0,y,x1,y+c.s(170)])
-    c.d.text((x0+c.s(36),y+c.s(32)),'HAPPY HOUR · PZT–CUM 17.00’YE KADAR',font=G(c.s(24),600),fill=ALT)
-    c.rich(y+c.s(78),'Köfte ve burgerde *%20.*',52,align='left',x0=x0+c.s(36))
-    y+=c.s(170)+c.s(40)
-    c.panel([x0,y,x1,y+c.s(130)],fill=ALT,outline=ALT)
+        c.d.text((x0+c.s(300),y-c.s(4)),m,font=G(c.s(36),400),fill=KREM); y+=c.s(RS)
+    c.d.line([x0,y,x1,y],fill=CIZ,width=c.s(2)); y+=c.s(34 if tight else 56)
+    PH=140 if tight else 170
+    c.panel([x0,y,x1,y+c.s(PH)])
+    c.d.text((x0+c.s(36),y+c.s(24 if tight else 32)),'HAPPY HOUR · PZT–CUM 17.00’YE KADAR',font=G(c.s(24),600),fill=ALT)
+    c.rich(y+c.s(62 if tight else 78),'Köfte ve burgerde *%20.*',48 if tight else 52,align='left',x0=x0+c.s(36))
+    y+=c.s(PH)+c.s(24 if tight else 40)
+    CH=92 if tight else 130
+    c.panel([x0,y,x1,y+c.s(CH)],fill=ALT,outline=ALT)
     f=G(c.s(30),600); t='YILBAŞINA 17 GÜN · REZERVASYONLAR AÇIK'; tr=c.s(5); tw=c.twidth(t,f,tr)
-    c.tracked((W-tw)/2,y+c.s(46),t,f,K,tr)
+    c.tracked((W-tw)/2,y+c.s((CH-30)/2-2),t,f,K,tr)
     c.footer('REZERVASYON 0286 213 09 08 · ÇANAKKALE'); c.save(name)
 
 # ---------------- maç hikâyesi ----------------

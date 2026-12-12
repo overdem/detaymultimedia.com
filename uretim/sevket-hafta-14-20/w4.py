@@ -115,10 +115,10 @@ MATCHES=[('PZT 14','20.00','Gaziantep FK – Beşiktaş'),('PER 17','23.00','Kı
          ('PAZ 20','19.00','Beşiktaş – Rizespor')]
 def pano(W,H,name):
     c=Card(W,H); c.frame(); y=c.logo(w=190 if H/W>1.6 else 170)
-    y=c.kicker(y+c.s(60),'14 – 20 ARALIK')
-    y=c.rich(y+c.s(20),"Bu hafta *Şevket'te.*",104 if H/W>1.6 else 96)
+    y=c.kicker(y+c.s(60 if H/W>1.6 else 34),'14 – 20 ARALIK')
+    y=c.rich(y+c.s(20 if H/W>1.6 else 8),"Bu hafta *Şevket'te.*",104 if H/W>1.6 else 84)
     x0=c.m+c.s(70); x1=W-c.m-c.s(70)
-    tight=H/W<1.6; RS=62 if tight else 78; RT=18 if tight else 22
+    tight=H/W<1.6; RS=56 if tight else 78; RT=18 if tight else 22
     y+=c.s(30 if tight else 40); c.d.text((x0,y),'MAÇLAR · CANLI YAYIN',font=G(c.s(24),600),fill=ALT); y+=c.s(48)
     for day,t,m in MATCHES:
         c.d.line([x0,y,x1,y],fill=CIZ,width=c.s(2)); y+=c.s(RT)
@@ -183,7 +183,14 @@ def geri_sayim(name, n, line1, line2):
     c.footer('REZERVASYON 0286 213 09 08'); c.save(name)
 
 # ---------------- akış gönderisi (fotoğraf + başlık) ----------------
-def post(name, img, kick, title, sub=None, tsize=150, foot='ŞEVKET STEAKHOUSE · ÇANAKKALE', layout='top'):
+def shift_down(bg, sh):
+    W,H=bg.size; c=Image.new('RGB',(W,H),K); c.paste(bg,(0,sh))
+    m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
+    d.rectangle([0,0,W,sh],fill=255)
+    for i in range(200): d.line([(0,sh+i),(W,sh+i)],fill=int(255*(1-i/200)))
+    return Image.composite(Image.new('RGB',(W,H),K),c,m)
+
+def post(name, img, kick, title, sub=None, tsize=150, foot='ŞEVKET STEAKHOUSE · ÇANAKKALE', layout='top', shift=0, shade=(0.55,240)):
     W,H=POST
     if layout=='bottom':
         bg=cover(img,W,H,'top'); bg=shade_bottom(bg,0.5,250); bg=shade_top(bg,0.2,200)
@@ -192,7 +199,9 @@ def post(name, img, kick, title, sub=None, tsize=150, foot='ŞEVKET STEAKHOUSE �
         y=c.kicker(y,kick,28); y=c.rich(y+c.s(14),title,tsize/1.6)
         if sub: c.body(y+c.s(6),sub,30,KREM)
         c.footer(foot); c.save(name); return
-    bg=cover(img,W,H,'bottom'); bg=shade_top(bg,0.55,240)
+    bg=cover(img,W,H,'bottom')
+    if shift: bg=shift_down(bg,shift)
+    bg=shade_top(bg,*shade)
     c=Card(W,H,bg); c.frame(); y=c.logo(w=170)
     y=c.kicker(y+c.s(50),kick,28)
     y=c.rich(y+c.s(14),title,tsize/1.6)
@@ -207,30 +216,30 @@ def doneness():
           ('3','ORTA İYİ','Orta *iyi.*','Pembesi çizgi kadar, yine de sulu.'),
           ('4','İYİ PİŞMİŞ','*İyi* pişmiş.','Tam kıvamında, kurumadan.')]
     # kapak
-    W,H=POST; base=cover(photo('dn_1.png'),W,H); base=shade_top(base,0.62,248)
+    W,H=POST; base=shift_down(cover(photo('dn_1.png'),W,H),300); base=shade_top(base,0.6,250)
     c=Card(W,H,base); c.frame(); y=c.logo(w=170)
     y=c.kicker(y+c.s(60),'KÜÇÜK BİR TEST',28)
     y=c.rich(y+c.s(20),'Sen nasıl\n*seversin?*',112)
     c.body(y+c.s(10),'Kaydır, kendi pişme dereceni bul. →',30,KREM)
     c.footer('ŞEVKET STEAKHOUSE · 01/07 · ÇANAKKALE'); c.save('05-sal15-karusel-pisme-1.jpg')
     for i,(k,kick,title,sub) in enumerate(data):
-        post(f'05-sal15-karusel-pisme-{i+2}.jpg', photo(f'dn_{k}.png'), kick, title, sub, 170,
-             f'ŞEVKET STEAKHOUSE · 0{i+2}/07 · ÇANAKKALE')
+        post(f'05-sal15-karusel-pisme-{i+2}.jpg', photo(f'dn_{k}.png'), kick, title, sub, 160,
+             f'ŞEVKET STEAKHOUSE · 0{i+2}/07 · ÇANAKKALE', shift=300, shade=(0.58,250))
     c=Card(W,H); c.frame(); y=c.logo(w=170)
-    y=c.kicker(y+c.s(150),'SIRA SENDE',28)
-    y=c.rich(y+c.s(30),'Yorumlara yaz,\n*ustaya* söyleyelim.',100)
-    y=c.body(y+c.s(30),'En çok gelen cevabı hafta sonu ızgaraya koyuyoruz.',32,MUTED)
-    x0=c.m+c.s(110); x1=W-c.m-c.s(110); y+=c.s(80)
+    y=c.kicker(y+c.s(70),'SIRA SENDE',28)
+    y=c.rich(y+c.s(20),'Yorumlara yaz,\n*ustaya* söyleyelim.',88)
+    y=c.body(y+c.s(16),'En çok gelen cevabı hafta sonu ızgaraya koyuyoruz.',30,MUTED)
+    x0=c.m+c.s(150); x1=W-c.m-c.s(150); y+=c.s(40)
     for t in ('AZ','ORTA AZ','ORTA','ORTA İYİ','İYİ'):
-        c.panel([x0,y,x1,y+c.s(80)]); c.kicker(y+c.s(24),t,26,lines=False,fill=KREM); y+=c.s(100)
+        c.panel([x0,y,x1,y+c.s(64)]); c.kicker(y+c.s(17),t,24,lines=False,fill=KREM); y+=c.s(78)
     c.footer('REZERVASYON 0286 213 09 08 · ÇANAKKALE'); c.save('05-sal15-karusel-pisme-7.jpg')
 
 def saat():
     W,H=POST
     c=Card(W,H); c.frame(); y=c.logo(w=170)
-    y=c.kicker(y+c.s(120),'CUMARTESİ · SAAT SAAT',28)
-    y=c.rich(y+c.s(30),"Şevket'te\nbir *gün.*",130)
-    x0=c.m+c.s(140); x1=W-c.m-c.s(140); y+=c.s(60)
+    y=c.kicker(y+c.s(60),'CUMARTESİ · SAAT SAAT',28)
+    y=c.rich(y+c.s(20),"Şevket'te\nbir *gün.*",120)
+    x0=c.m+c.s(140); x1=W-c.m-c.s(140); y+=c.s(30)
     for t,m in (('12.00','Öğle arası'),('17.00','Happy Hour'),('20.00','Maç başlıyor'),('22.00','Sofra hâlâ kurulu')):
         c.d.line([x0,y,x1,y],fill=CIZ,width=c.s(2)); y+=c.s(24)
         c.d.text((x0,y-c.s(8)),t,font=B(c.s(50)),fill=ALT); c.d.text((x0+c.s(220),y),m,font=G(c.s(38)),fill=KREM); y+=c.s(84)
@@ -241,7 +250,7 @@ def saat():
           ('mac_masasi.png','20.00 · MAÇ',"Maç başlıyor,\nateş *hazır.*",'Tüm maçlar Şevket’te canlı.'),
           ('mekan_steak.png','22.00 · SOFRA','Sofra hâlâ\n*kurulu.*',None)]
     for i,(p,k,t,sub) in enumerate(rows):
-        post(f'12-cmt19-karusel-saat-{i+2}.jpg', photo(p), k, t, sub, 160, f'ŞEVKET STEAKHOUSE · 0{i+2}/06 · ÇANAKKALE')
+        post(f'12-cmt19-karusel-saat-{i+2}.jpg', photo(p), k, t, sub, 160, f'ŞEVKET STEAKHOUSE · 0{i+2}/06 · ÇANAKKALE', shift=180 if p=='mac_masasi.png' else 0, shade=(0.6,252))
     c=Card(W,H); c.frame(); y=c.logo(w=170)
     y=c.kicker(y+c.s(170),'MASANIZ HAZIR',28)
     y=c.rich(y+c.s(30),'Hangi saatte\n*geliyorsunuz?*',110)
@@ -273,4 +282,4 @@ if __name__=='__main__':
         post('08-per17-gonderi-kasaptan.jpg',photo('kasap_yb.png'),'ŞEVKET KASAP · EVE SİPARİŞ','Yılbaşı sofranız\n*kasaptan.*','Kendi besimiz, kendi kasabımız. Siparişinizi şimdiden verin.',150,'KASAP 0286 217 72 26 · ÇANAKKALE','bottom')
     if 'saat' in what: saat()
     if 'gece' in what:
-        post('14-paz20-gonderi-en-uzun-gece.jpg',photo('uzun_gece.png'),'21 ARALIK · YILIN EN UZUN GECESİ','En uzun geceye,\nen uzun *sofra.*','Masanız hazır: 0286 213 09 08',150)
+        post('14-paz20-gonderi-en-uzun-gece.jpg',photo('uzun_gece.png'),'21 ARALIK · YILIN EN UZUN GECESİ','En uzun geceye,\nen uzun *sofra.*','Masanız hazır: 0286 213 09 08',150,shift=220,shade=(0.6,252))

@@ -27,8 +27,12 @@ def card(name, kind):
         y=c.body(y+c.s(30),'Bu sesi bir de masada dinleyin.',32,KREM)
         c.footer('REZERVASYON 0286 213 09 08')
     c.im.save(T+name)
+import sys as _s
+only_cover='cover' in _s.argv
 for n,w in (('o1.png','Tuz.'),('o2.png','Ateş.'),('o3.png','Sabır.'),('o4.png','Kesim.')): overlay(n,w)
 card('intro.png','intro'); card('end.png','end')
+if only_cover:
+    Image.open(T+'intro.png').convert('RGB').save(os.path.expanduser('~/s4/out/')+'07-car16-reels-sesi-ac-kapak.jpg',quality=90); raise SystemExit
 R_=os.path.expanduser('~/s4/raw/')
 # scene: clip, start, dur, overlay
 S=[('c1.mp4',0.6,3.4,'o1.png'),('c2.mp4',0.3,4.2,'o2.png'),('c3.mp4',0.5,3.8,'o3.png'),('c0.mp4',0.4,4.2,'o4.png')]
@@ -47,5 +51,5 @@ run(['ffmpeg','-v','error','-y','-loop','1','-t','2.8','-i',T+'end.png','-ss','1
 open(T+'list.txt','w').write(''.join(f"file '{p}'\n" for p in parts))
 O_=os.path.expanduser('~/s4/out/')
 run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',T+'list.txt','-c:v','libx264','-crf','23','-preset','slow','-maxrate','4M','-bufsize','8M','-c:a','aac','-b:a','160k','-movflags','+faststart',O_+'07-car16-reels-sesi-ac.mp4'])
-run(['ffmpeg','-v','error','-y','-ss','6.5','-i',O_+'07-car16-reels-sesi-ac.mp4','-frames:v','1','-q:v','3',O_+'07-car16-reels-sesi-ac-kapak.jpg'])
+Image.open(T+'intro.png').convert('RGB').save(O_+'07-car16-reels-sesi-ac-kapak.jpg',quality=90)
 print('ok')

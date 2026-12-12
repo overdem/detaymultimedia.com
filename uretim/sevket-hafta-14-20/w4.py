@@ -183,8 +183,16 @@ def geri_sayim(name, n, line1, line2):
     c.footer('REZERVASYON 0286 213 09 08'); c.save(name)
 
 # ---------------- akış gönderisi (fotoğraf + başlık) ----------------
-def post(name, img, kick, title, sub=None, tsize=150, foot='ŞEVKET STEAKHOUSE · ÇANAKKALE'):
-    W,H=POST; bg=cover(img,W,H,'bottom'); bg=shade_top(bg,0.55,240)
+def post(name, img, kick, title, sub=None, tsize=150, foot='ŞEVKET STEAKHOUSE · ÇANAKKALE', layout='top'):
+    W,H=POST
+    if layout=='bottom':
+        bg=cover(img,W,H,'top'); bg=shade_bottom(bg,0.5,250); bg=shade_top(bg,0.2,200)
+        c=Card(W,H,bg); c.frame(); c.logo(w=170)
+        y=H-c.m-c.s(560)
+        y=c.kicker(y,kick,28); y=c.rich(y+c.s(14),title,tsize/1.6)
+        if sub: c.body(y+c.s(6),sub,30,KREM)
+        c.footer(foot); c.save(name); return
+    bg=cover(img,W,H,'bottom'); bg=shade_top(bg,0.55,240)
     c=Card(W,H,bg); c.frame(); y=c.logo(w=170)
     y=c.kicker(y+c.s(50),kick,28)
     y=c.rich(y+c.s(14),title,tsize/1.6)
@@ -262,7 +270,7 @@ if __name__=='__main__':
         geri_sayim('15-paz20-hikaye-geri-sayim.jpg',11,'Yılbaşı masanız\n*hazır* mı?','Yılbaşı menüsü ve rezervasyon için DM ya da arayın.')
     if 'dn' in what: doneness()
     if 'kasap' in what:
-        post('08-per17-gonderi-kasaptan.jpg',photo('kasap_yb.png'),'ŞEVKET KASAP · EVE SİPARİŞ','Yılbaşı sofranız\n*kasaptan.*','Kendi besimiz, kendi kasabımız.',150,'KASAP 0286 217 72 26 · ÇANAKKALE')
+        post('08-per17-gonderi-kasaptan.jpg',photo('kasap_yb.png'),'ŞEVKET KASAP · EVE SİPARİŞ','Yılbaşı sofranız\n*kasaptan.*','Kendi besimiz, kendi kasabımız. Siparişinizi şimdiden verin.',150,'KASAP 0286 217 72 26 · ÇANAKKALE','bottom')
     if 'saat' in what: saat()
     if 'gece' in what:
         post('14-paz20-gonderi-en-uzun-gece.jpg',photo('uzun_gece.png'),'21 ARALIK · YILIN EN UZUN GECESİ','En uzun geceye,\nen uzun *sofra.*','Masanız hazır: 0286 213 09 08',150)

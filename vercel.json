@@ -4,7 +4,7 @@
   "framework": "astro",
   "redirects": [
     { "source": "/tr/:path+", "destination": "/", "permanent": true },
-    { "source": "/en/:path*", "destination": "/", "permanent": true },
+    { "source": "/en/:path+", "destination": "/", "permanent": true },
     { "source": "/musteri/:path*", "destination": "/", "permanent": true },
     { "source": "/admin/:path*", "destination": "/", "permanent": true }
   ]

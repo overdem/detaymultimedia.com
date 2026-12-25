@@ -204,10 +204,10 @@ async function build(){
   {const w=worlds[4],m=w.mat,R=1.02,r0=.5,zc=-Math.sqrt(R*R-r0*r0);
    const g=new THREE.Group();g.position.z=zc;w.body.add(g);
    w.add(new THREE.SphereGeometry(R,128,96,0,T,Math.asin(r0/R)).rotateX(PI/2),m('#fff4f6',.16,0,{clearcoat:1,clearcoatRoughness:.03}),0,0,0,g);
-   const iris=tex(2048,(c,s)=>{c.translate(s/2,s/2);const k=s/2/.52;c.fillStyle='#7a1d05';c.fillRect(-s,-s,2*s,2*s);
-     const cols=['#ff6b2c','#ff8a2c','#ffb52e','#ffd32e','#e23d10','#ffe08a'];
+   const iris=tex(2048,(c,s)=>{c.translate(s/2,s/2);const k=s/2/.52;c.fillStyle='#06306e';c.fillRect(-s,-s,2*s,2*s);
+     const cols=['#1f8fe8','#3fb2ff','#74d0ff','#a9e6ff','#0f62c4','#d6f5ff'];
      for(let i=0;i<1500;i++){const a=Math.random()*T,q=Math.random(),r1=k*(.2+q*.1),r2=k*(.3+Math.random()*.2);c.strokeStyle=cols[Math.random()*6|0];c.globalAlpha=.25+Math.random()*.6;c.lineWidth=1.5+Math.random()*5;c.beginPath();c.moveTo(cos(a)*r1,sin(a)*r1);const b=a+(Math.random()-.5)*.1;c.quadraticCurveTo(cos(b)*(r1+r2)/2,sin(b)*(r1+r2)/2,cos(a)*r2,sin(a)*r2);c.stroke()}
-     c.globalAlpha=1;for(let i=0;i<150;i++){const a=i/150*T,q=k*(.27+Math.random()*.05);c.strokeStyle='#ffe58a';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(cos(a)*k*.2,sin(a)*k*.2);c.lineTo(cos(a)*q,sin(a)*q);c.stroke()}
+     c.globalAlpha=1;for(let i=0;i<150;i++){const a=i/150*T,q=k*(.27+Math.random()*.05);c.strokeStyle='#c8f1ff';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(cos(a)*k*.2,sin(a)*k*.2);c.lineTo(cos(a)*q,sin(a)*q);c.stroke()}
      const l=c.createRadialGradient(0,0,k*.36,0,0,k*.52);l.addColorStop(0,'rgba(43,11,31,0)');l.addColorStop(.7,'rgba(43,11,31,.65)');l.addColorStop(1,INK);c.fillStyle=l;c.fillRect(-s,-s,2*s,2*s)});
    w.add(new THREE.RingGeometry(.195,.52,128,4),m('#fff',.5,0,{map:iris,bumpMap:iris,bumpScale:3}),0,0,-zc-.002,g).castShadow=false;
    w.add(new THREE.TorusGeometry(.2,.012,12,96),m(INK,.4),0,0,-zc,g);

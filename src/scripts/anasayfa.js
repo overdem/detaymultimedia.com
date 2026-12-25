@@ -1,4 +1,4 @@
-// Ana sayfadaki 3D sahne: mercek > teker > hedef > göz > telefon
+// Ana sayfadaki 3D sahne: mercek > teker > hedef > 1997 bilgisayarı > göz > telefon
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -24,8 +24,10 @@ const S=[
  {bg:'#f98fbb',hi:'#ffc6de',fg:INK,ui:PINK,p:.4,yaw:-.52,pitch:.2,wall:-.95},
  {bg:'#ee4f12',hi:'#ff8a45',fg:INK,ui:ORANGE,p:.15,yaw:.6,pitch:.1,wall:-.95},
  {bg:'#06352a',hi:'#13694f',fg:MINT,ui:GREEN,p:.13,yaw:-.5,pitch:.24,wall:-.5},
+ {bg:'#f2a900',hi:'#ffdb52',fg:INK,ui:YEL,p:.57,yaw:.5,pitch:.16,wall:-1.75},
  {bg:'#1522b0',hi:'#3c55ff',fg:'#ffd9e8',ui:'#2436e0',p:.2,yaw:-.34,pitch:.04,wall:-2.3},
  {bg:'#1c0614',hi:'#5a1840',fg:PINK,ui:INK,p:0,yaw:.4,pitch:.24,wall:-1.1}];
+const N=S.length-1; // son sahne
 
 const copies=[...document.querySelectorAll('.copy')],stops=[...document.querySelectorAll('.stop')],heads=copies.map(c=>c.querySelector('h1,h2'));
 let W,H,A,cx,cy,Rc,time=0,z=0,intro=0,spin=0,look=[0,0],mouse=[0,0],ptr=null,blink=0,dialA=0,lastZ=0,lastMag='',lastC='',wide=1,quality=1;
@@ -56,7 +58,7 @@ async function build(){
     Object.assign(key.shadow.camera,{left:-2.9,right:2.9,top:2.9,bottom:-2.9,near:1,far:14});key.shadow.radius=7;key.shadow.normalBias=.012;key.shadow.bias=-.0004;key.shadow.autoUpdate=false;key.shadow.needsUpdate=true;
     scene.add(key,new THREE.HemisphereLight('#ffffff',c.hi,.55));
     const rim=new THREE.DirectionalLight(c.hi,2.2);rim.position.set(4,-1,-1.5);scene.add(rim);
-    const wall=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({...st,color:j===4?'#000':INK,opacity:j===4?.5:.3}));wall.position.z=c.wall;wall.receiveShadow=true;scene.add(wall);
+    const wall=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({...st,color:j===N?'#000':INK,opacity:j===N?.5:.3}));wall.position.z=c.wall;wall.receiveShadow=true;scene.add(wall);
     const cam=new THREE.PerspectiveCamera(),body=new THREE.Group();scene.add(body);
     const w={scene,over,bg,key,cam,body,upd(){},
       mat:(color,rough=.4,metal=0,x={})=>new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,...st,...x}),
@@ -169,8 +171,37 @@ async function build(){
      w.hits.forEach((h,i)=>{const s=i<n?1:0;h.scale.setScalar(Math.max(.0001,h.scale.x+(s-h.scale.x)*Math.min(1,dt*22+(still.matches?1:0))))});w.body.rotation.x=-kick*.035*cos(t*40);
      w.clays.forEach((c,i)=>{c.position.y=c.userData.y+sin(t*.8+i*2)*.06;c.rotation.set(-.7+sin(t*.5+i)*.25,.5*i,t*(1+i*.4))})}}
 
-  // 3 Göz ----------------------------------------------------------------
-  {const w=worlds[3],m=w.mat,R=1.02,r0=.5,zc=-Math.sqrt(R*R-r0*r0);
+  // 3 1997 bilgisayarı ---------------------------------------------------
+  {const w=worlds[3],m=w.mat,bj=m('#e6d9bd',.5,0,{bumpMap:noise(7,200,255,12000,1.2),bumpScale:.35,clearcoat:.12}),bd=m('#cdbd9c',.55),dark=m('#241a1f',.45,.1),ch=m('#e9e6ea',.2,1);
+   const rr=(a,b,q,S0=THREE.Shape)=>{const s=new S0(),x=a/2,y=b/2;s.moveTo(-x+q,-y);s.lineTo(x-q,-y);s.quadraticCurveTo(x,-y,x,-y+q);s.lineTo(x,y-q);s.quadraticCurveTo(x,y,x-q,y);s.lineTo(-x+q,y);s.quadraticCurveTo(-x,y,-x,y-q);s.lineTo(-x,-y+q);s.quadraticCurveTo(-x,-y,-x+q,-y);return s};
+   const mon=new THREE.Group();w.body.add(mon);
+   // kasa ve ekran çerçevesi
+   {const s=rr(2.16,1.86,.12);s.holes.push(rr(1.62,1.26,.17,THREE.Path));const g=extr(s,.22,.03,5,16);const q=w.add(g,bj,0,0,-.06,mon);const p=g.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))>.95||Math.abs(p.getY(i))>.72)p.setY(i,p.getY(i)-.075);g.computeVertexNormals()}
+   {const s=rr(1.66,1.3,.17);s.holes.push(rr(1.49,1.13,.15,THREE.Path));w.add(extr(s,.05,.025,4,16),dark,0,0,-.05,mon)}
+   w.add(new RoundedBoxGeometry(2.14,1.84,.5,6,.1),bj,0,-.075,-.36,mon);w.add(new RoundedBoxGeometry(1.72,1.46,.62,6,.16),bj,0,-.06,-.82,mon);w.add(new RoundedBoxGeometry(1.1,.96,.5,6,.14),bd,0,-.06,-1.16,mon);
+   w.many(new RoundedBoxGeometry(.9,.022,.06,2,.008),dark,7,(o,i)=>o.position.set(0,.86,-.24-i*.055),mon);
+   w.many(new THREE.CylinderGeometry(.034,.036,.05,28).rotateX(PI/2),bd,4,(o,i)=>o.position.set(.36+i*.115,-.815,.2),mon);
+   w.add(new RoundedBoxGeometry(.13,.075,.06,3,.02),bd,.9,-.815,.2,mon);w.led=w.add(new THREE.SphereGeometry(.018,16,12),m('#3dff6a',.3,0,{emissive:'#2bff5a',emissiveIntensity:2.5}),.78,-.815,.2,mon);
+   w.add(new THREE.PlaneGeometry(.46,.1),m('#fff',.4,0,{transparent:true,map:tex(512,(g,q)=>{g.scale(1,q/111);g.font='800 84px Anybody';g.textBaseline='middle';g.fillStyle=INK;g.fillText('Detay 1997',4,58,500)})}),-.72,-.815,.196,mon).castShadow=false;
+   w.add(lathe([[0,-1.26],[.62,-1.26],[.66,-1.23],[.62,-1.17],[.34,-1.1],[.3,-.98],[0,-.98]],96).rotateX(-PI/2),bj,0,0,-.4,mon);
+   w.door(new THREE.ShapeGeometry(rr(1.52,1.16,.15),16),mon);w.portal.position.z=-.005;
+   w.glass(new THREE.SphereGeometry(3,64,32,0,T,0,Math.asin(1/3)).rotateX(PI/2).scale(1,.8,1),{iridescence:0,envMapIntensity:.8},-2.95,mon);
+   // klavye
+   const kb=new THREE.Group();kb.position.set(-.08,-1.3,.72);kb.rotation.set(.62,0,0);w.body.add(kb);w.add(new RoundedBoxGeometry(1.95,.66,.1,5,.04),bj,0,0,0,kb);
+   const cap=new RoundedBoxGeometry(.098,.098,.07,3,.02),rows=[[15,0],[15,.02],[14,.05],[13,.09]];
+   rows.forEach(([n,off],j)=>w.many(cap,j?m('#f4ebd6',.45):bd,n,(o,i)=>o.position.set(-.86+off+i*.119,.22-j*.115,.07),kb));
+   w.add(new RoundedBoxGeometry(.72,.098,.07,3,.02),m('#f4ebd6',.45),-.05,-.24,.07,kb);w.many(cap,m('#f4ebd6',.45),6,(o,i)=>o.position.set(i<3?-.86+i*.13:.42+(i-3)*.13,-.24,.07),kb);w.add(cap,m(ORANGE,.35,0,{clearcoat:.6}),.86,-.24,.072,kb);
+   // disket ve CD
+   const flop=(c,x,y,q,rz,t)=>{const g=new THREE.Group();g.position.set(x,y,q);w.body.add(g);g.userData={y,rz};w.add(new RoundedBoxGeometry(.5,.52,.032,4,.014),m(c,.42,0,{clearcoat:.4}),0,0,0,g);w.add(new RoundedBoxGeometry(.25,.17,.04,3,.008),ch,.03,.175,0,g);w.add(new THREE.BoxGeometry(.05,.11,.044),dark,.09,.175,0,g);
+     w.add(new THREE.PlaneGeometry(.38,.24),m('#fff8ea',.7,0,{map:tex(512,(k,a)=>{k.fillStyle='#fff8ea';k.fillRect(0,0,a,a);k.fillStyle=c;k.fillRect(0,0,a,90);k.scale(1,1.58);k.fillStyle=INK;k.font='700 74px "Instrument Sans"';k.fillText(t,34,150,440);k.fillRect(34,190,440,3);k.fillRect(34,240,440,3)})}),0,-.1,.0175,g);return g};
+   w.fl=[flop('#2436e0',-1.42,.5,.35,.22,'Web sitesi'),flop('#ff4f93',1.42,-.95,.75,-.25,'Yedek')];
+   const cd=new THREE.Group();cd.position.set(1.3,.98,.3);w.body.add(cd);w.cd=cd;
+   w.add(extr(ringShape(.4,.13),.008,.003,2,96),m('#f3f0ff',.13,1),0,0,0,cd);
+   w.add(new THREE.RingGeometry(.15,.39,128),m('#fff',.16,.55,{clearcoat:1,map:tex(1024,(g,q)=>{const c=g.createConicGradient(0,q/2,q/2),a=['#f4f0fb','#ff9ad0','#ffd873','#a6ffb0','#7fe0ff','#b79bff','#f4f0fb','#cfcbd8'];for(let i=0;i<=16;i++)c.addColorStop(i/16,a[i%8]);g.fillStyle=c;g.fillRect(0,0,q,q);g.strokeStyle='rgba(255,255,255,.16)';for(let i=80;i<510;i+=9){g.beginPath();g.arc(q/2,q/2,i,0,T);g.stroke()}})}),0,0,.0125,cd);w.add(extr(ringShape(.13,.05),.006,.003,2,64),m('#fff',.1,0,{transparent:true,opacity:.45}),0,0,0,cd);
+   w.upd=(d,t)=>{w.fl.forEach((g,i)=>{g.position.y=g.userData.y+sin(t*.9+i*2)*.05;g.rotation.set(.12*sin(t*.6+i),-.35+.2*sin(t*.5+i*2),g.userData.rz)});cd.position.y=.98+sin(t*.7)*.05;cd.rotation.set(-.3+.2*sin(t*.8),-.5+.35*sin(t*.55),t*.6);w.led.material.emissiveIntensity=still.matches||t%2<1.6?2.5:.3}}
+
+  // 4 Göz ----------------------------------------------------------------
+  {const w=worlds[4],m=w.mat,R=1.02,r0=.5,zc=-Math.sqrt(R*R-r0*r0);
    const g=new THREE.Group();g.position.z=zc;w.body.add(g);
    w.add(new THREE.SphereGeometry(R,128,96,0,T,Math.asin(r0/R)).rotateX(PI/2),m('#fff4f6',.16,0,{clearcoat:1,clearcoatRoughness:.03}),0,0,0,g);
    const iris=tex(2048,(c,s)=>{c.translate(s/2,s/2);const k=s/2/.52;c.fillStyle='#7a1d05';c.fillRect(-s,-s,2*s,2*s);
@@ -191,8 +222,8 @@ async function build(){
    const gem=new THREE.SphereGeometry(1,48,32);
    w.upd=(d)=>{const k=1-ease(clamp(d*2.5)),open=still.matches?1:Math.max(0,1-blink);g.rotation.set(-look[1]*-.24*k,look[0]*.36*k,0);w.up.rotation.x=-.62*open-look[1]*-.08*open+.1;w.lo.rotation.x=.5*open-.1*0+.1}}
 
-  // 4 Çevirmeli telefon --------------------------------------------------
-  {const w=worlds[4],m=w.mat,pk=m('#ff4f93',.2,0,{clearcoat:1,clearcoatRoughness:.04}),chrome=m('#f4e9ee',.14,1),yel=m(YEL,.26,0,{clearcoat:1});
+  // 5 Çevirmeli telefon --------------------------------------------------
+  {const w=worlds[5],m=w.mat,pk=m('#ff4f93',.2,0,{clearcoat:1,clearcoatRoughness:.04}),chrome=m('#f4e9ee',.14,1),yel=m(YEL,.26,0,{clearcoat:1});
    const G=new THREE.Group();G.scale.setScalar(.94);G.position.y=-.22;w.body.add(G);
    const b=new THREE.Shape();b.moveTo(-1.3,-1.12);b.quadraticCurveTo(-1.32,-1.28,-1.12,-1.28);b.lineTo(1.12,-1.28);b.quadraticCurveTo(1.32,-1.28,1.3,-1.12);b.quadraticCurveTo(1.22,.3,.86,.98);b.quadraticCurveTo(.78,1.12,.6,1.12);b.lineTo(-.6,1.12);b.quadraticCurveTo(-.78,1.12,-.86,.98);b.quadraticCurveTo(-1.22,.3,-1.3,-1.12);
    w.add(extr(b,.42,.1,10,40),pk,0,0,-.75,G);
@@ -221,14 +252,14 @@ function size(){
   Rc=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))/A*1.04;
   if(R3){R3.setPixelRatio(Math.min(devicePixelRatio||1,W>1700?1.5:2)*quality);R3.setSize(W,H,false)}
 }
-const DWELL=.4,D=6.5,fit=[.95,1.12,.98,1.02,.8];
-function raw(){const y=scrollY;let i=0;while(i<4&&stops[i+1].offsetTop<=y+1)i++;return i+(i<4?clamp((y-stops[i].offsetTop)/stops[i].offsetHeight):0)}
+const DWELL=.4,D=6.5,fit=[.95,1.12,.98,.75,1.02,.8];
+function raw(){const y=scrollY;let i=0;while(i<N&&stops[i+1].offsetTop<=y+1)i++;return i+(i<N?clamp((y-stops[i].offsetTop)/stops[i].offsetHeight):0)}
 const cover=i=>Rc/(S[i].p*fit[i]);
 const V=new THREE.Vector3();
 function render(i,d,dw,dt){
   const pr=R3.getPixelRatio();R3.setClearColor(S[i].bg);R3.state.buffers.stencil.setClear(i);R3.clear(true,true,true);
-  let k=Math.pow(i<4?cover(i):1,d),px=cx,py=cy;
-  for(let j=i;j<5&&j<i+3;j++){
+  let k=Math.pow(i<N?cover(i):1,d),px=cx,py=cy;
+  for(let j=i;j<=N&&j<i+3;j++){
     const w=worlds[j],c=S[j],main=j===i,dj=main?d:0;
     if(!main)R3.clearDepth();
     const flat=main?1-ease(clamp(d*1.7)):1,sway=still.matches?0:1,am=wide?1:.8;
@@ -239,23 +270,23 @@ function render(i,d,dw,dt){
     const u=w.bg.material.uniforms;u.c.value.set(px*pr,(H-py)*pr);u.r.value=Rc*A*pr*Math.max(k,.02)*.92;
     if(main||!w.warm){w.key.shadow.needsUpdate=true;w.warm=1}
     R3.render(w.scene,w.cam);
-    if(j===4)break;
+    if(j===N)break;
     w.portal.getWorldPosition(V).project(w.cam);px=(V.x+1)/2*W;py=(1-V.y)/2*H;
     k=k*fit[j]*c.p/Rc;if(k*A<1.2)break;
   }
   const w=worlds[i];if(w.link){const g=clamp(1-d*1.6);for(const[a,b]of w.link){for(const q of[a,b]){q.material.userData.e??=q.material.envMapIntensity;q.material.envMapIntensity=q.material.userData.e*g}a.updateWorldMatrix(true,false);b.matrix.copy(a.matrixWorld);b.matrixWorldNeedsUpdate=true}if(g)R3.render(w.over,w.cam)}
 }
 function draw(dt){
-  const i=Math.min(4,Math.floor(z+1e-4)),f=clamp(z-i),dw=clamp(f/DWELL);let d=i<4?clamp((f-DWELL)/(1-DWELL)):0;
+  const i=Math.min(N,Math.floor(z+1e-4)),f=clamp(z-i),dw=clamp(f/DWELL);let d=i<N?clamp((f-DWELL)/(1-DWELL)):0;
   d=still.matches?0:d*d*(3-2*d)*.7+d*.3;
   if(R3)render(i,d,dw,dt);
-  let mag=Math.pow(i<4?cover(i):1,d);for(let j=0;j<i;j++)mag*=cover(j);
+  let mag=Math.pow(i<N?cover(i):1,d);for(let j=0;j<i;j++)mag*=cover(j);
   const s=(mag<10?Math.round(mag*10)/10:Number(mag.toPrecision(mag<1000?2:3))).toLocaleString('tr-TR',{maximumFractionDigits:1})+'×';
   if(s!==lastMag)$('mag').textContent=lastMag=s;
   copies.forEach((c,j)=>{let o=j===i?1-clamp(d*5):j===i+1?clamp((d-.86)/.14):0;c.style.opacity=o;c.classList.toggle('on',o>.6);
     if(o>0){const w=j===i?(j||still.matches?1:ease(clamp(intro*1.3))):o;heads[j].style.fontVariationSettings=`"wdth" ${(56+w*46+(j===i?d*120:0)).toFixed(1)}`}});
-  const r=document.documentElement.style;r.setProperty('--nav',i>3?1:clamp(Math.max(1-d*7,(d-.9)*10)).toFixed(2));
-  const col=d>.8&&i<4?i+1:i;if(col!==lastC){lastC=col;r.setProperty('--fg',S[col].fg);r.setProperty('--bg',S[col].ui);r.background=S[col].bg}
+  const r=document.documentElement.style;r.setProperty('--nav',i===N?1:clamp(Math.max(1-d*7,(d-.9)*10)).toFixed(2));
+  const col=d>.8&&i<N?i+1:i;if(col!==lastC){lastC=col;r.setProperty('--fg',S[col].fg);r.setProperty('--bg',S[col].ui);r.background=S[col].bg}
 }
 let slow=0;
 let prev=0,nextBlink=3,busy=false;

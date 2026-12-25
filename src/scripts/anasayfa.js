@@ -224,7 +224,7 @@ async function build(){
 
   // 5 Çevirmeli telefon --------------------------------------------------
   {const w=worlds[5],m=w.mat,pk=m('#ff4f93',.2,0,{clearcoat:1,clearcoatRoughness:.04}),chrome=m('#f4e9ee',.14,1),yel=m(YEL,.26,0,{clearcoat:1});
-   const G=new THREE.Group();G.scale.setScalar(.94);G.position.y=-.22;w.body.add(G);
+   const G=new THREE.Group();G.scale.setScalar(.94);G.position.set(-.12,-.22,0);w.body.add(G);
    const b=new THREE.Shape();b.moveTo(-1.3,-1.12);b.quadraticCurveTo(-1.32,-1.28,-1.12,-1.28);b.lineTo(1.12,-1.28);b.quadraticCurveTo(1.32,-1.28,1.3,-1.12);b.quadraticCurveTo(1.22,.3,.86,.98);b.quadraticCurveTo(.78,1.12,.6,1.12);b.lineTo(-.6,1.12);b.quadraticCurveTo(-.78,1.12,-.86,.98);b.quadraticCurveTo(-1.22,.3,-1.3,-1.12);
    w.add(extr(b,.42,.1,10,40),pk,0,0,-.75,G);
    w.add(lathe([[0,-.2],[1.02,-.2],[1.05,-.16],[1.05,-.13],[1,-.1],[.94,-.1],[.93,-.13],[0,-.13]],160),chrome,0,0,0,G);
@@ -252,7 +252,8 @@ function size(){
   Rc=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))/A*1.04;
   if(R3){R3.setPixelRatio(Math.min(devicePixelRatio||1,W>1700?1.5:2)*quality);R3.setSize(W,H,false)}
 }
-const DWELL=.4,D=6.5,fit=[.95,1.12,.98,.75,1.02,.8];
+// Sahnede durma payı; ilk sahne kaydırır kaydırmaz yaklaşmaya başlar
+const DWELL=.4,dwell=i=>i?DWELL:.05,D=6.5,fit=[.95,1.12,.98,.75,1.02,.8];
 function raw(){const y=scrollY;let i=0;while(i<N&&stops[i+1].offsetTop<=y+1)i++;return i+(i<N?clamp((y-stops[i].offsetTop)/stops[i].offsetHeight):0)}
 const cover=i=>Rc/(S[i].p*fit[i]);
 const V=new THREE.Vector3();
@@ -277,9 +278,11 @@ function render(i,d,dw,dt){
   const w=worlds[i];if(w.link){const g=clamp(1-d*1.6);for(const[a,b]of w.link){for(const q of[a,b]){q.material.userData.e??=q.material.envMapIntensity;q.material.envMapIntensity=q.material.userData.e*g}a.updateWorldMatrix(true,false);b.matrix.copy(a.matrixWorld);b.matrixWorldNeedsUpdate=true}if(g)R3.render(w.over,w.cam)}
 }
 function draw(dt){
-  const i=Math.min(N,Math.floor(z+1e-4)),f=clamp(z-i),dw=clamp(f/DWELL);let d=i<N?clamp((f-DWELL)/(1-DWELL)):0;
+  const i=Math.min(N,Math.floor(z+1e-4)),f=clamp(z-i),dw=clamp(f/dwell(i));let d=i<N?clamp((f-dwell(i))/(1-dwell(i))):0;
   d=still.matches?0:d*d*(3-2*d)*.7+d*.3;
-  if(R3)render(i,d,dw,dt);
+  // Henüz kaydırılmadıysa kamera arada bir hafifçe yaklaşıp geri çekilir
+  const nudge=!still.matches&&z<.01&&time>2.5?.07*Math.pow(Math.max(0,sin((time-2.5)*1.25)),2):0;
+  if(R3)render(i,Math.max(d,nudge),dw,dt);
   let mag=Math.pow(i<N?cover(i):1,d);for(let j=0;j<i;j++)mag*=cover(j);
   const s=(mag<10?Math.round(mag*10)/10:Number(mag.toPrecision(mag<1000?2:3))).toLocaleString('tr-TR',{maximumFractionDigits:1})+'×';
   if(s!==lastMag)$('mag').textContent=lastMag=s;
@@ -306,6 +309,12 @@ function tick(now){
 }
 addEventListener('pointermove',e=>ptr=e.pointerType==='mouse'?[e.clientX,e.clientY]:null);
 addEventListener('resize',size);
+// Kaydırma ipuçları: ilk ekranda hep, diğer sahnelerde birkaç saniye beklenince
+const dots=[...document.querySelectorAll('.dots a')];let idle=0;
+const cue=()=>{$('cue').classList.toggle('off',scrollY>24);$('hint').classList.add('off');clearTimeout(idle);
+  const q=raw(),n=Math.min(N,Math.round(q));dots.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  if(scrollY>24&&q<N-.02)idle=setTimeout(()=>$('hint').classList.remove('off'),2500)};
+addEventListener('scroll',cue,{passive:true});
 const go=i=>scrollTo({top:stops[i].offsetTop+(i===2?stops[2].offsetHeight*DWELL*.85:0),behavior:still.matches?'auto':'smooth'});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const i=stops.findIndex(s=>s.id===a.hash.slice(1));if(i>=0){e.preventDefault();go(i)}});
 copies.forEach((c,i)=>c.addEventListener('focusin',()=>{if(!c.classList.contains('on'))go(i)}));
@@ -317,5 +326,6 @@ $('copy').onclick=async()=>{const b=$('copy');let ok=false;try{await navigator.c
   await move(4.6,520);await move(0,620);busy=false};
 size();const h=stops.findIndex(s=>'#'+s.id===location.hash);if(h>0)scrollTo(0,stops[h].offsetTop);z=raw();lastZ=z;
 if(R3){try{for(const w of worlds)R3.compile(w.scene,w.cam)}catch(e){}$('c').classList.add('in')}
+cue();
 requestAnimationFrame(t=>{prev=t;tick(t)});
 })();

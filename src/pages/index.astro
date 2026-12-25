@@ -61,8 +61,23 @@ h2.long{font-size:clamp(38px,4.9vw,82px)}
 .lead{font-size:clamp(18px,1.55vw,23px);line-height:1.4}
 dl{margin:6px 0 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;max-width:32em}
 dt{font-weight:700}dd{margin:0}
-.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer;align-self:flex-start;transition:border-radius .25s}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer;align-self:flex-start;transition:border-radius .25s}
 .btn:hover{border-radius:10px}
+.start{display:flex;align-items:center;gap:18px}
+.cue{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap;transition:opacity .35s}
+.cue::before{content:"";flex:none;width:22px;height:38px;border:2.5px solid currentColor;border-radius:99px;background:radial-gradient(circle 4px,currentColor 95%,transparent) 50% 5px/8px 8px no-repeat;animation:cue 1.7s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes cue{0%,15%{background-position:50% 5px}60%{background-position:50% 20px}85%,100%{background-position:50% 5px}}
+.cue.off{opacity:0}
+.cue .m{display:none}
+.hint{position:fixed;z-index:3;left:clamp(18px,4vw,56px);bottom:30px;pointer-events:none}
+.dots{position:fixed;z-index:3;right:clamp(6px,1.2vw,18px);top:50%;translate:0 -50%;display:grid;padding:4px 0;border-radius:99px;background:var(--bg)}
+@media(max-height:640px){.hint{display:none}}
+.dots a{position:relative;display:grid;place-items:center;width:32px;height:32px}
+.dots a::before{content:"";width:10px;height:10px;border-radius:99px;border:2px solid var(--fg);background:var(--bg);transition:height .3s,background .3s}
+.dots a[aria-current]::before{height:26px;background:var(--fg)}
+.dots span{position:absolute;right:36px;padding:5px 12px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.dots a:hover span,.dots a:focus-visible span{opacity:1}
+@media(min-width:761px){.start .cue{font-size:17px}}
 .svc{list-style:none;padding:0;margin:4px 0 0}
 .svc button{width:100%;min-height:48px;text-align:left;background:none;border:0;padding:6px 0;cursor:pointer;font:750 clamp(20px,2vw,30px)/1.1 Anybody,sans-serif;font-variation-settings:"wdth" 75;transition:font-variation-settings .35s}
 .svc button[aria-expanded=true],.svc button:hover{font-variation-settings:"wdth" 112}
@@ -80,13 +95,15 @@ dt{font-weight:700}dd{margin:0}
  .copy{width:auto;right:18px;top:auto;bottom:24px;justify-content:flex-end}
  h1,h2{font-size:clamp(32px,10.6vw,54px)}
  h1{font-size:clamp(40px,13vw,66px)}
+ .dots,.hint,.cue .w{display:none}.cue .m{display:inline}
  h2.long{font-size:clamp(30px,9.6vw,48px)}
  .years{gap:8px 14px;margin:0;font-size:15px;line-height:1.4}
  .copy p{margin-bottom:12px}.lead{font-size:17px}
  dl{gap:4px 14px;margin:0 0 16px;font-size:15px}
  .svc button{min-height:44px;font-size:21px}.row{margin:6px 0 14px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:350px){.start{gap:12px}.start .btn{padding:0 16px;font-size:15px}.start .cue{gap:7px;font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.cue::before{animation:none}*{transition:none!important}}
 </style>
 <noscript><style is:inline>.copy{position:static!important;opacity:1!important;width:auto!important;padding:60px 24px}.stop{display:none}</style></noscript>
 </head>
@@ -99,12 +116,16 @@ dt{font-weight:700}dd{margin:0}
   <a href="#iletisim">İletişim</a>
   <span class="mag" id="mag" aria-hidden="true">1×</span>
 </header>
+<nav class="dots" aria-label="Bölümler">
+  <a href="#basla"><span>Başlangıç</span></a><a href="#motoron"><span>Motoron</span></a><a href="#tabanca-ve-tufek"><span>Tabanca ve Tüfek</span></a><a href="#1997den-beri"><span>1997’den beri</span></a><a href="#hizmetler"><span>Hizmetler</span></a><a href="#iletisim"><span>İletişim</span></a>
+</nav>
+<div class="cue hint off" id="hint" aria-hidden="true">Devam etmek için kaydırın</div>
 <main>
   <div class="stop" id="basla"></div><div class="stop" id="motoron"></div><div class="stop" id="tabanca-ve-tufek"></div><div class="stop" id="1997den-beri"></div><div class="stop" id="hizmetler"></div><div class="stop" id="iletisim"></div>
   <section class="copy">
     <h1>Biraz daha<br>yaklaşın.</h1>
     <p class="lead">Detay Multimedia bir içerik ajansı. Markalar için YouTube kanalları, sosyal medya hesapları ve web yayınları kurup yürütüyoruz.</p>
-    <a class="btn" href="#motoron">Projelere yaklaş</a>
+    <div class="start"><a class="btn" href="#motoron">Projelere yaklaş</a><span class="cue" id="cue"><span class="m">Aşağı kaydırın</span><span class="w">Yaklaşmak için kaydırın</span></span></div>
   </section>
   <section class="copy">
     <h2>Motoron</h2>

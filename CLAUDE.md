@@ -7,4 +7,4 @@ Detay Multimedia içerik ajansının tek sayfalık, statik sitesi. Astro ile der
 - `src/pages/tr/index.astro`: aynı sayfa. Eski site `/` adresini `/tr`ye 301 ile yönlendirdiği için `/tr` asla `/` adresine yönlendirilmemeli, yoksa döngü oluşur.
 - `vercel.json`: eski adreslerin yönlendirmeleri
 
-Eski site (otomasyon sayfaları, blog, müşteri ve yönetim paneli) `eski-site-2026-12-25` etiketinde duruyor.
+Eski site (otomasyon sayfaları, blog, müşteri ve yönetim paneli) `eski-site-2026-12-25` dalında duruyor.

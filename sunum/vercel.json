@@ -2,42 +2,5 @@
   "framework": null,
   "buildCommand": null,
   "installCommand": null,
-  "outputDirectory": ".",
-  "redirects": [
-    {
-      "source": "/sevket-web{/}?",
-      "destination": "/sevket-3d/",
-      "permanent": false
-    },
-    {
-      "source": "/sevket-web/en{/}?",
-      "destination": "/sevket-3d/",
-      "permanent": false
-    },
-    {
-      "source": "/sevket-web/menu{/}?",
-      "destination": "/sevket-3d/menu/",
-      "permanent": false
-    },
-    {
-      "source": "/sevket-web/en/menu{/}?",
-      "destination": "/sevket-3d/menu/",
-      "permanent": false
-    },
-    {
-      "source": "/sevket-qr-yeni{/}?",
-      "destination": "/sevket-web/qr/",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/sevket-web/qr{/}?",
-      "destination": "/api/sevket?yer=qr"
-    },
-    {
-      "source": "/sevket-3d/menu{/}?",
-      "destination": "/api/sevket?yer=site"
-    }
-  ]
+  "outputDirectory": "."
 }

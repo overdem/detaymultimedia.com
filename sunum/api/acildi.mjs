@@ -29,7 +29,6 @@ const PAGES = {
   'ayhan-cicekcilik-ornek': 'Ayhan Çiçekçilik',
   'kuzey-cicekcilik-ornek': 'Kuzey Çiçekçilik',
   'sayka-ornek': 'Şayka Balık & Meze',
-  'sevket-24-kasim': 'Şevket Steakhouse',
 };
 
 function device(ua = '') {

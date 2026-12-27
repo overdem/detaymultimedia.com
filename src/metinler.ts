@@ -21,6 +21,7 @@ export const metinler = {
         'Okurun neyi açtığını, neyi yarıda bıraktığını kendi sayfalarımızda görüyoruz. Markalara da bu deneyimle içerik üretiyoruz.',
       ],
     },
+    projeler: { ad: 'Projeler', sonraki: 'Sonraki proje', onceki: 'Önceki proje' },
     motoron: {
       p: 'Motosiklet dergisi. Yeni modelden MotoGP’ye, ikinci el pazarından yurt dışı rotalarına kadar iki tekerin gündemi.',
       liste: [['Yayında', '2003’ten beri'], ['İçerik', 'Haber, test sürüşü, karşılaştırma, fiyat listeleri, gezi rehberi, dergi arşivi'], ['Kanallar', 'Web, YouTube, Instagram, Facebook, X']],
@@ -69,6 +70,7 @@ export const metinler = {
         'On our own pages we see what readers open and where they stop reading. We bring that experience to the content we make for brands.',
       ],
     },
+    projeler: { ad: 'Projects', sonraki: 'Next project', onceki: 'Previous project' },
     motoron: {
       p: 'A Turkish motorcycle magazine covering life on two wheels, from new models and MotoGP to the used market and routes abroad.',
       liste: [['Publishing', 'Since 2003'], ['Content', 'News, test rides, comparisons, price lists, travel guides, magazine archive'], ['Channels', 'Web, YouTube, Instagram, Facebook, X']],

@@ -1,0 +1,16 @@
+---
+// Projeler arasındaki Önceki / Sonraki düğmeleri. Uçtaki düğme sönük kalır.
+interface Props {
+  sira: string[];
+  su: string;
+  T: { ad: string; onceki: string; sonraki: string };
+}
+const { sira, su, T } = Astro.props;
+const i = sira.indexOf(su);
+const onceki = sira[i - 1];
+const sonraki = sira[i + 1];
+---
+<nav class="proj" aria-label={T.ad}>
+  <a class="geri" href={onceki && `#${onceki}`} aria-disabled={onceki ? undefined : 'true'}>{T.onceki}</a>
+  <a class="ileri" href={sonraki && `#${sonraki}`} aria-disabled={sonraki ? undefined : 'true'}>{T.sonraki}</a>
+</nav>

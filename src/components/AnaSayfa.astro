@@ -75,12 +75,13 @@ dt{font-weight:700}dd{margin:0}
 .btn{white-space:nowrap;display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer;align-self:flex-start;transition:border-radius .25s}
 .btn:hover{border-radius:10px}
 .start{display:flex;align-items:center;gap:18px}
-.proj{display:flex;gap:8px;align-self:flex-start;margin:0 0 22px}
-.proj a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:2px solid var(--fg);border-radius:99px;background:var(--bg);font-weight:700;text-decoration:none;white-space:nowrap}
+.proj{display:flex;gap:6px;align-self:flex-start;margin:0 0 18px}
+.proj a{position:relative;display:flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;font-size:14px;border:1.5px solid var(--fg);border-radius:99px;background:var(--bg);font-weight:700;text-decoration:none;white-space:nowrap}
 .proj a[href]:hover{background:var(--fg);color:var(--bg)}
 .proj a[aria-disabled]{opacity:.45}
-.proj .geri::before,.proj .ileri::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;rotate:45deg;translate:-2px 0}
-.proj .geri::before{rotate:225deg;translate:2px 0}
+.proj .geri::before,.proj .ileri::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg;translate:-1px 0}
+.proj .geri::before{rotate:225deg;translate:1px 0}
+.proj .geri::after,.proj .ileri::before{content:"";position:absolute;inset:-8px -3px}
 .cue{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap;transition:opacity .35s}
 .cue::before{content:"";flex:none;width:22px;height:38px;border:2.5px solid currentColor;border-radius:99px;background:radial-gradient(circle 4px,currentColor 95%,transparent) 50% 5px/8px 8px no-repeat;animation:cue 1.7s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes cue{0%,15%{background-position:50% 5px}60%{background-position:50% 20px}85%,100%{background-position:50% 5px}}
@@ -112,7 +113,7 @@ dt{font-weight:700}dd{margin:0}
  .copy{width:auto;right:18px;top:auto;bottom:24px;justify-content:flex-end}
  h1,h2{font-size:clamp(32px,10.6vw,54px)}
  h1{font-size:clamp(40px,13vw,66px)}
- .dots,.hint,.cue .w{display:none}.proj{margin-bottom:12px}.proj a{padding:0 16px;font-size:15px}.cue .m{display:inline}
+ .dots,.hint,.cue .w{display:none}.proj{margin-bottom:12px}.cue .m{display:inline}
  h2.long{font-size:clamp(30px,9.6vw,48px)}
  .years{gap:8px 14px;margin:0;font-size:15px;line-height:1.4}
  .copy p{margin-bottom:12px}.lead{font-size:17px}
